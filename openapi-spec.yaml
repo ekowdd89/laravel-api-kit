@@ -1,0 +1,22 @@
+flow:
+  nodes:
+  - id: root
+    label: Root
+    type: input
+  - id: props
+    label: Properties
+  - id: city
+    label: City
+  - id: state
+    label: State
+  - id: postal
+    label: Postal Code
+  edges:
+  - source: root
+    target: props
+  - source: props
+    target: city
+  - source: props
+    target: state
+  - source: props
+    target: postal

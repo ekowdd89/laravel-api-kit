@@ -1,0 +1,4 @@
+#!/usr/bin bash
+
+openssl genrsa -out secrets/alfabet.key 4096
+openssl rsa -in secrets/alfabet.key -pubout -out secrets/alfabet.pub

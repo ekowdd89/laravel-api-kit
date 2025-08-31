@@ -1,0 +1,22 @@
+<?php
+
+namespace Alfabet\Exceptions;
+
+use Exception;
+
+class LogicException extends Exception
+{
+    protected $statusCode;
+    public function __construct(
+        string $message,
+        int $statusCode = 422
+    ) {
+        parent::__construct($message);
+        $this->statusCode = $statusCode;
+    }
+
+    public function getStatusCode(): int
+    {
+        return $this->statusCode;
+    }
+}

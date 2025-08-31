@@ -1,0 +1,15 @@
+apiVersion: v2
+appVersion: 10.0.0
+dependencies:
+- condition: redis.enabled
+  name: redis
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 18.19.x
+- condition: meilisearch.enabled
+  name: meilisearch
+  repository: https://meilisearch.github.io/meilisearch-kubernetes
+  version: 0.2.x
+description: A Helm chart for running Laravel or Statamic Apps
+name: laravel-app
+type: application
+version: 1.10.4

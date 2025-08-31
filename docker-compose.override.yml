@@ -1,0 +1,15 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image:
+      myapp:latest
+      # target: dev
+    container_name: app_dev
+    ports:
+      - 8085:8085
+    volumes:
+      - .:/var/www/html

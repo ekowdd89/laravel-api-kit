@@ -1,0 +1,56 @@
+{{- if and .Values.statamic.enabled (default true .Values.statamic.git.push) -}}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "laravel-app.fullname" . }}-git-commit
+  labels:
+    {{- include "laravel-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: statamic
+spec:
+  schedule: {{ .Values.statamic.schedule | quote }}
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          volumes:
+          - name: secrets
+            secret:
+              secretName: {{ include "laravel-app.fullname" . }}-statamic-ssh
+              defaultMode: 0400
+              items:
+                - key: id_key
+                  path: id_key
+                - key: known_hosts
+                  path: known_hosts
+          - name: data
+            persistentVolumeClaim:
+              claimName: {{ include "laravel-app.fullname" . }}-statamic-pvc
+          containers:
+          - name: git-commit
+            image: bitnami/git
+            command:
+            - /bin/bash
+            args:
+              - -c
+              - cd /data && git config --global --add safe.directory '/data' &&
+                if [[ `git status --porcelain` ]]; then git add . && git -c user.name="{{ .Values.statamic.git.user }}"
+                -c user.email="<{{ .Values.statamic.git.email }}>" commit -m "{{ .Values.statamic.git.message }}"
+                && git -c user.name="{{ .Values.statamic.git.user }}" -c user.email="<{{ .Values.statamic.git.email }}>" pull --rebase
+                && git push
+                && chown -R 9999:9999 /data; else echo "Nothing todo..."; fi
+            env:
+            - name: REPO_URL
+              value: {{ .Values.statamic.repo.sshUrl }}
+            - name: GIT_SSH_COMMAND
+              value: ssh -i /git/.ssh/id_key -o UserKnownHostsFile=/git/.ssh/known_hosts
+            volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: secrets
+              mountPath: /git/.ssh/
+              readOnly: true
+          restartPolicy: Never
+{{- end -}}
